@@ -18,7 +18,7 @@ The scripts in `scripts/` do five jobs:
 - Risky sign-in listing from Microsoft Graph (`scripts/RiskLevel.ps1`)
 - Scripts you run yourself from a PowerShell prompt
 
-App-only Graph access is not implemented. There is no client-credential flow, certificate auth, or stored client secret. The scripts are not PowerShell modules, and nothing in the repo is wired for Azure Automation, unattended Cloud Shell, or GitHub Actions.
+App-only Graph access is not implemented. There is no client-credential flow, certificate auth, or stored client secret. The scripts are not PowerShell modules, and they are not wired for Azure Automation or unattended Cloud Shell. `.github/workflows/ci.yml` parses the PowerShell scripts on pull requests and on pushes to `main`. It does not run the scripts or call Microsoft 365.
 
 ## What's included
 
@@ -30,6 +30,8 @@ App-only Graph access is not implemented. There is no client-credential flow, ce
 | `docs/` | Placeholder `file.txt` only. No setup guides or permission docs |
 | `README.md` | This file |
 | `LICENSE` | MIT license text |
+| `.github/workflows/ci.yml` | GitHub Actions job that syntax-checks every `*.ps1` file |
+| `.gitignore` | Ignores macOS `.DS_Store` files |
 
 ## Scripts
 
