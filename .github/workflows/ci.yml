@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  powershell-syntax:
+    name: PowerShell syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # This repository has no test suite and no dependency manifest.
+      # The check parses every PowerShell script with the language parser.
+      - name: Parse PowerShell scripts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = $env:GITHUB_WORKSPACE
+          $files = @(
+            Get-ChildItem -LiteralPath $root -Filter '*.ps1' -Recurse -File |
+              Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
+          )
+          if ($files.Count -eq 0) {
+            Write-Error 'No PowerShell scripts (*.ps1) found to parse.'
+          }
+
+          $failed = $false
+          foreach ($file in $files) {
+            $relative = [System.IO.Path]::GetRelativePath($root, $file.FullName)
+            $tokens = $null
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              $file.FullName,
+              [ref]$tokens,
+              [ref]$parseErrors)
+            if ($parseErrors.Count -gt 0) {
+              $failed = $true
+              Write-Host "::error file=$relative::PowerShell parse failed ($($parseErrors.Count) error(s))"
+              foreach ($parseError in $parseErrors) {
+                Write-Host "${relative}: $($parseError.ToString())"
+              }
+            } else {
+              Write-Host "Parsed $relative"
+            }
+          }
+
+          if ($failed) {
+            exit 1
+          }
